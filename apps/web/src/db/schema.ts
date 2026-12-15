@@ -242,6 +242,25 @@ export const aiMessages = pgTable(
   (t) => [index('ai_messages_conversation_idx').on(t.conversationId, t.createdAt)]
 );
 
+/**
+ * Expo push tokens, one row per device. The token is unique: a device that
+ * signs in as someone else must stop receiving the previous account's
+ * reminders, so registering an existing token re-points it (see
+ * `POST /api/push-token`) rather than adding a second row.
+ */
+export const pushTokens = pgTable(
+  'push_tokens',
+  {
+    id: id(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    expoPushToken: text('expo_push_token').notNull().unique(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index('push_tokens_user_idx').on(t.userId)]
+);
+
 export const auditLog = pgTable(
   'audit_log',
   {

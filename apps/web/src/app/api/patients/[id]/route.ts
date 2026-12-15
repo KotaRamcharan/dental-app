@@ -3,7 +3,7 @@ import { and, eq } from 'drizzle-orm';
 import { db } from '@/db';
 import { patients } from '@/db/schema';
 import { requireAuth, requireOwnedPatient } from '@/lib/auth';
-import { badRequest, json, route } from '@/lib/http';
+import { badRequest, json, readJson, route } from '@/lib/http';
 import { patientProfileSchema } from '@/lib/validation';
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -18,7 +18,11 @@ export const GET = route(async (_req: Request, ctx: Ctx) => {
 export const PATCH = route(async (req: Request, ctx: Ctx) => {
   const user = await requireAuth();
   const patient = await requireOwnedPatient(user, (await ctx.params).id);
-  const body = patientProfileSchema.partial().parse(await req.json());
+  const body = patientProfileSchema.partial().parse(await readJson(req));
+
+  // `.set({})` makes Drizzle throw, which would surface as a 500. An empty edit
+  // is a no-op, and the caller still gets the current profile back.
+  if (Object.values(body).every((v) => v === undefined)) return json({ patient });
 
   const [updated] = await db
     .update(patients)

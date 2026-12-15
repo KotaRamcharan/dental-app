@@ -1,6 +1,7 @@
 import { desc, eq, inArray } from 'drizzle-orm';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { z } from 'zod';
 
 import { ArrowLeftIcon, ClipboardIcon, ClockIcon, HeartPulseIcon } from '@/components/icons';
 import { Avatar, Card, CardTitle, Chip, EmptyState, Field, LevelMeter, ToggleRow } from '@/components/ui';
@@ -25,7 +26,11 @@ import { CompleteButton } from './complete-button';
 
 export default async function PatientPage({ params }: PageProps<'/dashboard/patients/[id]'>) {
   const staff = await requireStaff();
+  const now = new Date();
   const { id } = await params;
+  // A hand-typed or stale link is not necessarily a uuid, and Postgres rejects
+  // that outright (a 500) instead of finding nothing.
+  if (!z.uuid().safeParse(id).success) notFound();
 
   const [patient] = await db.select().from(patients).where(eq(patients.id, id));
   if (!patient) notFound();
@@ -188,7 +193,10 @@ export default async function PatientPage({ params }: PageProps<'/dashboard/pati
                     <span className="text-[12px] capitalize text-muted">
                       {v.status.replace('_', ' ')}
                     </span>
-                    {v.status === 'booked' && <CompleteButton appointmentId={v.id} />}
+                    {/* Same rule completeAppointment enforces: only a visit that has started can be closed. */}
+                    {v.status === 'booked' && v.startsAt <= now && (
+                      <CompleteButton appointmentId={v.id} />
+                    )}
                   </span>
                 </div>
 

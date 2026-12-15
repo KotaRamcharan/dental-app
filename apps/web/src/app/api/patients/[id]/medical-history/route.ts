@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm';
 import { db } from '@/db';
 import { medicalHistories } from '@/db/schema';
 import { requireAuth, requireOwnedPatient } from '@/lib/auth';
-import { json, route } from '@/lib/http';
+import { json, readJson, route } from '@/lib/http';
 import { medicalHistorySchema } from '@/lib/validation';
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -28,7 +28,7 @@ export const GET = route(async (_req: Request, ctx: Ctx) => {
 export const PUT = route(async (req: Request, ctx: Ctx) => {
   const user = await requireAuth();
   const patient = await requireOwnedPatient(user, (await ctx.params).id);
-  const body = medicalHistorySchema.parse(await req.json());
+  const body = medicalHistorySchema.parse(await readJson(req));
 
   const values = {
     allergies: body.allergies,

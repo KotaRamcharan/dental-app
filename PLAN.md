@@ -399,17 +399,22 @@ lands before everything that depends on it.
 - A "who is this for?" step enters the booking flow; home shows appointments across the
   whole family.
 
-### Phase 11 — Push reminders
-- `push_tokens` registration on login and on token refresh.
-- `/api/cron/reminders` every 15 min: find appointments in the 24h and 1h windows with a
-  null `reminder_*_sent_at`, send generic-body pushes, stamp the column.
-- Teleconsult T-5min "join now" push in the same job.
+### Phase 11 — Push reminders — server ✅; device registration pending (needs `expo-notifications` + push credentials, D16)
+- `push_tokens` table + `POST/DELETE /api/push-token` ✅ (D21). The mobile app does **not** call it yet.
+- `/api/cron/reminders` every 15 min ✅ (`vercel.json`; `CRON_SECRET`, fails closed). Rules in
+  `lib/reminders.ts` (D22): 24h and 1h reminders, generic bodies, each sent at most once, retried
+  if every device failed.
+- **Not done:** mobile registration on sign-in / token refresh, and the teleconsult T-5min
+  "join now" push — a 15-minute cron cannot hit a 5-minute window (A8 already points at
+  Trigger.dev for exact timing).
 
 ### Phase 12 — Harden & ship the demo
 - Sentry PHI scrubbing verified by deliberately triggering an error with a patient loaded.
 - `audit_log` writes wired into every staff PHI access path.
-- Empty states, offline state, and error states on every screen.
-- GitHub Actions: typecheck + scheduling tests.
+- Empty states, offline state, and error states on every screen. *(Web: ✅ — `error`, `not-found`,
+  `loading`, `global-error`. Mobile: not audited.)*
+- GitHub Actions: typecheck + scheduling tests. ✅ `.github/workflows/ci.yml` runs web typecheck,
+  lint, tests and a production build, plus mobile typecheck.
 - EAS build → TestFlight.
 
 ---
@@ -442,6 +447,12 @@ Recorded here because §4 above is now partly built and these differ from what i
 | D18 | **The Stream API key is served by `POST /api/stream/token`, not `EXPO_PUBLIC_STREAM_API_KEY`.** | The app already has to call that endpoint for a token, so shipping the key in the bundle adds a second place to rotate it and nothing else. The var is gone from `apps/mobile/.env.example`. |
 | D19 | **Assistant photos upload *through* `/api/ai/attachments`, not direct-to-ImageKit with signed params** — reversing the "direct upload" arrow in §1. | ImageKit's client-upload signature authorises *an* upload, not a destination: `folder`, `isPrivateFile` and the filename all ride in the client's own request. Any signed-in patient could therefore write a public file anywhere in the media library, including over `/dentists`. Proxying is also the shorter path — one endpoint and one round trip instead of an auth call, an upload and an attach. Cost is the 4.5MB Vercel body limit, which the app stays under by resizing to 1400px/JPEG-0.7 first. |
 | D20 | **Booking uploads are `appointment_attachments(appointment_id, path)`** — narrower than §1's sketched `attachments(imagekit_file_id, patient_id, uploaded_by, context)`. Uploaded after the booking commits, one request per file, through `POST /api/appointments/{id}/attachments` (D19's reasoning applies unchanged). Every delivery URL carries a `Dentify` text-layer overlay, top-right. | `context` and `uploaded_by` are a generic attachment table's columns; the only thing that attaches anything in v1 is a patient booking an appointment, and the appointment already carries who and why. Uploading after the insert means no orphan files and no client-supplied storage path for the server to trust. The overlay is a delivery transformation, so a screenshotted or forwarded X-ray still says where it came from, and there is no branded second copy to store. |
+| D21 | **`push_tokens` exists now (reverses D8), keyed unique on the token, not on the user.** `POST /api/push-token` upserts on the token and re-points it. | A device that signs in as someone else must stop receiving the previous account's reminders. `DELETE` is scoped to the caller, so one account cannot unregister another's device. |
+| D22 | **Reminder rules are a pure function (`planReminders`) behind an injected store.** 24h reminder only if booked ≥24h ahead; 1h only if booked ≥2h ahead; an appointment inside the hour gets the 1h reminder only. A claim is stamped *before* sending and released if every device errors. | Someone who booked this morning for this evening does not need telling. Stamp-first makes overlapping cron runs safe; release-on-failure means an Expo outage costs a retry, not a missed reminder. Accounts with no device are left unstamped. |
+| D23 | **The landing page opens on a rendered video loop, not a stock clip.** `apps/web/scripts/render-hero-video.py` builds it from the screenshots in `src/assets`; the mobile sign-in has the same idea (`apps/mobile/scripts/render-auth-hero-video.py`). Both scripts are checked in. | A hero video that shows last quarter's screens is worse than none; re-running a script is the fix. Captions follow the landing page's rule: only what the product does. |
+| D24 | **Error boundaries use Next 16's `retry`, and never render `error.message`.** | `reset` was renamed. And in a PHI app a query error can carry bound values; Next passes only a generic message plus a `digest`, which is what is shown. |
+| D25 | **No Content-Security-Policy yet.** Other security headers are on (`next.config.ts`). | A correct CSP for Clerk + Sentry needs nonces and checking in a real browser; a wrong one fails sign-in silently. |
+| D26 | **Malformed JSON is a 400 (`readJson`), impossible calendar days are a 400/redirect (`tryParseDay`), and missing server credentials are a 503.** | They were 500s: noise in Sentry for what is a bad request, or a misconfigured deploy reported as the caller's fault. |
 
 
 ## 5. Verification

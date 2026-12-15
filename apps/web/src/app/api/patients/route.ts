@@ -3,7 +3,7 @@ import { asc, eq } from 'drizzle-orm';
 import { db } from '@/db';
 import { patients } from '@/db/schema';
 import { requireAuth, selfPatient } from '@/lib/auth';
-import { badRequest, json, route } from '@/lib/http';
+import { badRequest, json, readJson, route } from '@/lib/http';
 import { createPatientSchema } from '@/lib/validation';
 
 /** The account's whole family (PLAN.md phase 10). */
@@ -23,7 +23,7 @@ export const GET = route(async () => {
  */
 export const POST = route(async (req: Request) => {
   const user = await requireAuth();
-  const body = createPatientSchema.parse(await req.json());
+  const body = createPatientSchema.parse(await readJson(req));
 
   if (body.isSelf && (await selfPatient(user))) {
     throw badRequest('This account already has a profile');

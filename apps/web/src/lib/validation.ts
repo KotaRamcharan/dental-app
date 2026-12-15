@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { tryParseDay } from './time';
+
 /** MM/DD/YYYY (what the mobile onboarding field collects) or YYYY-MM-DD. */
 const dateOfBirth = z
   .string()
@@ -39,7 +41,10 @@ export const medicalHistorySchema = z.object({
   notes: z.string().trim().max(2000).optional().nullable(),
 });
 
-const isoDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD');
+const isoDay = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD')
+  .refine((v) => tryParseDay(v) !== null, 'Not a real calendar day');
 
 export const availabilityQuerySchema = z.object({
   serviceId: z.string().uuid(),

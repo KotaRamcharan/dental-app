@@ -8,6 +8,8 @@ import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AuthHeroVideo } from '@/components/auth-hero-video';
+
 const C = {
   heroBg: '#C6E2F5',
   card: '#E7F2FC',
@@ -18,6 +20,9 @@ const C = {
   footer: '#4A6681',
   link: '#027BBC',
 };
+
+/** Shared by the still and the video so they are cropped identically. */
+const HERO_FRAME = { position: 'absolute', top: -60, left: 0, right: 0, height: '58%' } as const;
 
 // Design-system "floating shadow": 0 12px 32px rgba(7,90,146,0.12)
 const SHADOW = {
@@ -77,11 +82,13 @@ export default function AuthScreen() {
     <View className="flex-1" style={{ backgroundColor: C.heroBg }}>
       <StatusBar style="dark" />
 
+      {/* The still is the fallback and the first frame; the loop fades in over it. */}
       <Image
         source={require('@/assets/images/auth-hero-tooth.png')}
-        style={{ position: 'absolute', top: -60, left: 0, right: 0, height: '58%' }}
+        style={HERO_FRAME}
         contentFit="cover"
       />
+      <AuthHeroVideo style={HERO_FRAME} />
 
       {/* The card sizes to its content and sits at the bottom rather than being
           pinned to a percentage of the screen: the copy inside is fixed-size, so

@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Web — typecheck, lint, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # `next typegen` is part of the script: without the generated route types
+      # `tsc` fails on a clean checkout.
+      - name: Typecheck
+        run: npm run typecheck -w apps/web
+
+      - name: Lint
+        run: npm run lint -w apps/web
+
+      - name: Test
+        run: npm test -w apps/web
+
+      # A production build catches what typecheck cannot: route-segment errors,
+      # metadata file conventions, server/client boundary mistakes. The values
+      # are placeholders — the build never talks to Clerk, Neon or anyone else.
+      - name: Build
+        run: npm run build -w apps/web
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_ZXhhbXBsZS5jbGVyay5hY2NvdW50cy5kZXYk
+          CLERK_SECRET_KEY: sk_test_placeholder
+          NEXT_PUBLIC_SITE_URL: https://ci.invalid
+
+  mobile:
+    name: Mobile — typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck -w apps/mobile

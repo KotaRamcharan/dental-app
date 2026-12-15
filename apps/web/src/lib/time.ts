@@ -5,11 +5,33 @@ export const CLINIC_TZ = process.env.CLINIC_TZ ?? 'America/New_York';
 
 export type CalendarDay = { year: number; month: number; day: number };
 
-/** 'YYYY-MM-DD' → calendar day. Deliberately not `new Date(str)`, which is UTC-parsed. */
-export function parseDay(iso: string): CalendarDay {
+/**
+ * 'YYYY-MM-DD' → calendar day, or null when it is not one. The shape check
+ * alone is not enough: '2026-13-45' and '2026-02-31' match it, and the rest of
+ * this module would turn them into an Invalid Date or quietly roll them into the
+ * next month.
+ */
+export function tryParseDay(iso: string): CalendarDay | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
-  if (!m) throw new Error(`Expected YYYY-MM-DD, got "${iso}"`);
-  return { year: +m[1], month: +m[2], day: +m[3] };
+  if (!m) return null;
+  const [year, month, day] = [+m[1], +m[2], +m[3]];
+  // Round-trip through UTC: a day that does not exist comes back as a different one.
+  const probe = new Date(Date.UTC(year, month - 1, day));
+  if (
+    probe.getUTCFullYear() !== year ||
+    probe.getUTCMonth() !== month - 1 ||
+    probe.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return { year, month, day };
+}
+
+/** Deliberately not `new Date(str)`, which is UTC-parsed. Throws on anything `tryParseDay` rejects. */
+export function parseDay(iso: string): CalendarDay {
+  const parsed = tryParseDay(iso);
+  if (!parsed) throw new Error(`Expected a real YYYY-MM-DD day, got "${iso}"`);
+  return parsed;
 }
 
 export function formatDay({ year, month, day }: CalendarDay): string {

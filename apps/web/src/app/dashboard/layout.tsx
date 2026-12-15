@@ -1,5 +1,6 @@
 import { SignOutButton, UserButton } from '@clerk/nextjs';
 import { auth } from '@clerk/nextjs/server';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
@@ -7,6 +8,13 @@ import { LogoMark, LogoutIcon } from '@/components/icons';
 import { SidebarNav } from '@/components/sidebar-nav';
 import { requireStaff } from '@/lib/auth';
 import { ApiError } from '@/lib/http';
+
+export const metadata: Metadata = {
+  title: 'Staff dashboard — DentaCare',
+  description: 'Schedule, patient records and post-op notes for the clinic.',
+  // Behind sign-in and full of patient data: keep it out of every index.
+  robots: { index: false, follow: false },
+};
 
 /**
  * The dashboard's guard lives here rather than in proxy.ts — a resource-based

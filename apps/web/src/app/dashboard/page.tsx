@@ -1,5 +1,6 @@
 import { and, asc, eq, gte, lt } from 'drizzle-orm';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 
 import {
   CalendarIcon,
@@ -11,16 +12,25 @@ import {
 import { Avatar, Card, EmptyState, StatTile, StatusPill } from '@/components/ui';
 import { db } from '@/db';
 import { appointments, dentists, patients, services } from '@/db/schema';
+import { audit } from '@/lib/audit';
 import { requireStaff } from '@/lib/auth';
-import { clinicDayOf, clinicInstant, formatClinicDate, formatClinicTime, parseDay } from '@/lib/time';
+import { clinicDayOf, clinicInstant, formatClinicDate, formatClinicTime, tryParseDay } from '@/lib/time';
 
 /** Server Component hitting Drizzle directly — no HTTP hop (PLAN.md architecture). */
 export default async function DashboardPage({ searchParams }: PageProps<'/dashboard'>) {
-  await requireStaff();
+  const staff = await requireStaff();
 
   const params = await searchParams;
   const dateParam = typeof params.date === 'string' ? params.date : undefined;
-  const day = dateParam ? parseDay(dateParam) : clinicDayOf(new Date());
+  // `?date=` is hand-editable, so it is input, not a trusted value: a malformed
+  // or impossible day goes back to today's schedule instead of a crash page.
+  const parsedDay = dateParam ? tryParseDay(dateParam) : null;
+  if (dateParam && !parsedDay) redirect('/dashboard');
+  const day = parsedDay ?? clinicDayOf(new Date());
+
+  // The schedule shows patient names, which makes it a read of the patients
+  // table — audited the same way the roster is.
+  await audit(staff.id, 'read', 'patients', null);
 
   const dayStart = clinicInstant(day, 0, 0);
   const dayEnd = new Date(dayStart.getTime() + 24 * 3600_000);

@@ -4,7 +4,7 @@ import { db } from '@/db';
 import { appointments, dentists, patients, services, visitNotes } from '@/db/schema';
 import { requireAuth, requireOwnedPatient } from '@/lib/auth';
 import { assertSlotBookable } from '@/lib/booking';
-import { conflict, json, notFound, route, isExclusionViolation } from '@/lib/http';
+import { conflict, json, notFound, readJson, route, isExclusionViolation } from '@/lib/http';
 import { serialize } from '@/lib/appointments';
 import { createAppointmentSchema } from '@/lib/validation';
 
@@ -85,7 +85,7 @@ export const GET = route(async (req: Request) => {
  */
 export const POST = route(async (req: Request) => {
   const user = await requireAuth();
-  const body = createAppointmentSchema.parse(await req.json());
+  const body = createAppointmentSchema.parse(await readJson(req));
 
   const patient = await requireOwnedPatient(user, body.patientId);
 
@@ -110,26 +110,25 @@ export const POST = route(async (req: Request) => {
     startsAt,
   });
 
+  // Generated here so a teleconsult's call id can be inserted in the same
+  // statement. It used to be a second UPDATE, and a failure between the two left
+  // a video appointment with no call to join.
+  const appointmentId = crypto.randomUUID();
+
   try {
     const [created] = await db
       .insert(appointments)
       .values({
+        id: appointmentId,
         patientId: patient.id,
         dentistId: dentist.id,
         serviceId: service.id,
         startsAt,
         endsAt,
+        // Derived, never client-supplied (PLAN.md phase 6).
+        streamCallId: service.isTeleconsult ? `appointment-${appointmentId}` : null,
       })
       .returning();
-
-    // Teleconsult call id is derived, never client-supplied (PLAN.md phase 6).
-    if (service.isTeleconsult) {
-      await db
-        .update(appointments)
-        .set({ streamCallId: `appointment-${created.id}` })
-        .where(eq(appointments.id, created.id));
-      created.streamCallId = `appointment-${created.id}`;
-    }
 
     return json(
       {

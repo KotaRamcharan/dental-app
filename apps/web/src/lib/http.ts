@@ -1,6 +1,8 @@
 import * as Sentry from '@sentry/nextjs';
 import { ZodError } from 'zod';
 
+import { scrubQuery } from './scrub';
+
 /** Thrown anywhere below a route handler; `route()` turns it into a response. */
 export class ApiError extends Error {
   constructor(
@@ -17,6 +19,8 @@ export const forbidden = (m = 'Not allowed') => new ApiError(403, m);
 export const notFound = (m = 'Not found') => new ApiError(404, m);
 export const badRequest = (m: string) => new ApiError(400, m);
 export const conflict = (m: string, code?: string) => new ApiError(409, m, code);
+/** A dependency this deployment has not been given credentials for — the server's gap, not the caller's. */
+export const unavailable = (m: string, code?: string) => new ApiError(503, m, code);
 
 /** Postgres exclusion-constraint violation — the double-booking guard firing. */
 export function isExclusionViolation(err: unknown): boolean {
@@ -25,14 +29,21 @@ export function isExclusionViolation(err: unknown): boolean {
   return code === '23P01';
 }
 
+/** Kept importable from here — callers and tests predate `./scrub`. */
+export { scrubQuery } from './scrub';
+
 /**
- * Drizzle throws `Failed query: <sql>\nparams: <bound values>` — and the bound
- * values are patient rows. Keep the SQL, which is the half that identifies the
- * bug, and drop the values. Used on both sinks an error reaches: the Sentry
- * event (`sentry.server.config.ts`) and the log line below.
+ * `req.json()` throws a bare `SyntaxError` on an empty or malformed body, which
+ * `route()` would otherwise treat as an unknown bug: a 500 to the client and a
+ * Sentry event for what is simply a bad request. Every handler that reads a
+ * body goes through here instead.
  */
-export function scrubQuery(message: string): string {
-  return message.replace(/\nparams: [\s\S]*/, '\nparams: [scrubbed]');
+export async function readJson(req: Request): Promise<unknown> {
+  try {
+    return await req.json();
+  } catch {
+    throw badRequest('Request body must be valid JSON');
+  }
 }
 
 export function json(data: unknown, status = 200) {
@@ -54,7 +65,10 @@ export function route<Args extends unknown[]>(
       return await fn(...args);
     } catch (err) {
       if (err instanceof ApiError) {
-        return Response.json({ error: err.message, code: err.code }, { status: err.status });
+        return Response.json(
+          { error: err.message, code: err.code },
+          { status: err.status, headers: { 'Cache-Control': 'no-store' } }
+        );
       }
       if (err instanceof ZodError) {
         return Response.json(

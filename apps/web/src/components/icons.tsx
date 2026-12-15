@@ -105,6 +105,18 @@ export const LogoutIcon = (p: SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
+export const PlayIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" />
+  </svg>
+);
+
+export const PauseIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)}>
+    <path d="M9 5v14M15 5v14" strokeWidth={2.4} />
+  </svg>
+);
+
 /** The tooth-in-shield brand mark from the mockups. */
 export const LogoMark = ({ size = 40 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden>

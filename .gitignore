@@ -43,3 +43,7 @@ yarn-error.*
 .DS_Store
 *.pem
 .stream/
+
+# Python bytecode from the video render scripts
+__pycache__/
+*.pyc

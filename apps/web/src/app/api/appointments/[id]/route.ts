@@ -4,7 +4,7 @@ import { db } from '@/db';
 import { appointmentAttachments, appointments, dentists, patients, services, visitNotes } from '@/db/schema';
 import { requireAuth } from '@/lib/auth';
 import { signedAttachment } from '@/lib/imagekit';
-import { badRequest, conflict, forbidden, isExclusionViolation, json, notFound, route } from '@/lib/http';
+import { badRequest, conflict, forbidden, isExclusionViolation, json, notFound, readJson, route } from '@/lib/http';
 import { canCancel } from '@/lib/scheduling';
 import { serialize } from '@/lib/appointments';
 import { assertSlotBookable } from '@/lib/booking';
@@ -86,7 +86,7 @@ export const GET = route(async (_req: Request, ctx: Ctx) => {
 export const PATCH = route(async (req: Request, ctx: Ctx) => {
   const user = await requireAuth();
   const row = await loadOwned(user.id, (await ctx.params).id);
-  const body = patchAppointmentSchema.parse(await req.json());
+  const body = patchAppointmentSchema.parse(await readJson(req));
 
   if (row.appointment.status !== 'booked') {
     throw badRequest(`This appointment is already ${row.appointment.status}`);

@@ -15,7 +15,7 @@ import {
 import { getOrCreateConversation } from '@/lib/ai-thread';
 import { requireAuth } from '@/lib/auth';
 import { imagekit, photoFolder, signedPhoto } from '@/lib/imagekit';
-import { ApiError, json, route } from '@/lib/http';
+import { ApiError, json, readJson, route } from '@/lib/http';
 import { aiChatSchema } from '@/lib/validation';
 
 /**
@@ -35,7 +35,29 @@ import { aiChatSchema } from '@/lib/validation';
  */
 export const POST = route(async (req: Request) => {
   const user = await requireAuth();
-  const body = aiChatSchema.parse(await req.json());
+  const body = aiChatSchema.parse(await readJson(req));
+
+  // Refuse BEFORE writing anything. These used to run after the user's message
+  // was saved, so every retry against an unconfigured deployment left another
+  // orphaned user turn in the thread (and, on first use, an empty conversation).
+  //
+  // The emergency path is exempt: it never touches the model, and the card
+  // must keep working exactly when the model is unreachable.
+  const emergency = isEmergency(body.message);
+  if (!emergency) {
+    if (!process.env.OPENAI_API_KEY) {
+      throw new ApiError(503, 'The assistant is not configured yet.', 'ai_unconfigured');
+    }
+    // Past this point patient-typed text leaves our boundary, so it needs
+    // explicit approval. Fails closed.
+    if (!externalTransmissionApproved()) {
+      throw new ApiError(
+        503,
+        'The assistant is unavailable in this environment.',
+        'ai_transmission_blocked'
+      );
+    }
+  }
 
   const conversation = await getOrCreateConversation(user.id, body.conversationId);
 
@@ -57,7 +79,7 @@ export const POST = route(async (req: Request) => {
 
   // The emergency path short-circuits BEFORE the model and must never depend
   // on it. Same words every time.
-  if (isEmergency(body.message)) {
+  if (emergency) {
     const [saved] = await db
       .insert(aiMessages)
       .values({ conversationId: conversation.id, role: 'assistant', content: EMERGENCY_REPLY })
@@ -70,20 +92,8 @@ export const POST = route(async (req: Request) => {
     });
   }
 
-  if (!process.env.OPENAI_API_KEY) {
-    throw new ApiError(503, 'The assistant is not configured yet.', 'ai_unconfigured');
-  }
-
-  // Everything above this line stays local — the emergency card in particular,
-  // which must keep working even when the model is unreachable. Past this point
-  // patient-typed text leaves our boundary, so it needs explicit approval.
-  if (!externalTransmissionApproved()) {
-    throw new ApiError(
-      503,
-      'The assistant is unavailable in this environment.',
-      'ai_transmission_blocked'
-    );
-  }
+  // Everything above this line stays local; the gates that guard what leaves
+  // our boundary run at the top of the handler, before anything is stored.
 
   const history = (
     await db

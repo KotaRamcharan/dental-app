@@ -1,7 +1,7 @@
+import type { Metadata } from 'next';
 import Image, { type StaticImageData } from 'next/image';
 import Link from 'next/link';
 
-import signinHome from '@/assets/app-signin-home.png';
 import signin from '@/assets/app-signin.png';
 import threeScreens from '@/assets/app-three-screens.png';
 
@@ -16,7 +16,9 @@ import {
   UsersIcon,
   VideoIcon,
 } from '@/components/icons';
+import { HeroVideo } from '@/components/hero-video';
 import { StoreBadges } from '@/components/site-chrome';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from '@/lib/site';
 
 /**
  * Public landing page.
@@ -26,7 +28,11 @@ import { StoreBadges } from '@/components/site-chrome';
  * no push_tokens table) or anything payment-related (there is no billing code
  * anywhere). Adding a claim here means adding the feature first.
  *
- * The three device shots are imported, not referenced by URL. That is what
+ * The page opens on a looping video (public/video, rendered from the app
+ * screenshots by scripts/render-hero-video.py). Its captions obey the same rule
+ * as the copy: nothing the product does not do.
+ *
+ * The device shots below it are imported, not referenced by URL. That is what
  * makes them cache-proof: the bundler content-hashes the filename, so replacing
  * a PNG changes its URL and no browser can serve a stale one. It also means the
  * intrinsic size comes from the file, so a re-export of a different size needs
@@ -88,12 +94,18 @@ const STEPS = [
   },
 ];
 
+export const metadata: Metadata = {
+  title: `${SITE_NAME} — ${SITE_TAGLINE}`,
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: '/' },
+};
+
 export default function Landing() {
   return (
     <main className="overflow-x-clip">
       {/* ---------- hero ---------- */}
       <section className="mx-auto max-w-6xl px-5 pt-12 sm:px-8 sm:pt-16">
-        <div className="grid items-center gap-8 lg:grid-cols-[1.05fr_1fr] lg:gap-6">
+        <div className="grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
           <div className="max-w-[660px]">
             <span className="inline-flex items-center gap-2 rounded-full border border-hairline bg-white px-3.5 py-1.5 text-[13px] font-semibold text-aqua-ink">
               <ToothIcon width={15} height={15} />
@@ -122,12 +134,8 @@ export default function Landing() {
             </p>
           </div>
 
-          <Showcase
-            src={signinHome}
-            alt="The DentaCare sign-in screen and home screen, showing the next appointment and quick actions"
-            priority
-            className="lg:-mr-16 lg:scale-[1.12]"
-          />
+          {/* The opening video. Its poster is the LCP element — see HeroVideo. */}
+          <HeroVideo />
         </div>
       </section>
 
@@ -320,13 +328,14 @@ export default function Landing() {
 function Showcase({
   src,
   alt,
-  priority,
+  preload,
   className = '',
 }: {
   /** A static import — width and height ride along with it. */
   src: StaticImageData;
   alt: string;
-  priority?: boolean;
+  /** Above-the-fold shots only — Next 16's `preload` (the old `priority`). */
+  preload?: boolean;
   className?: string;
 }) {
   return (
@@ -334,7 +343,7 @@ function Showcase({
       <Image
         src={src}
         alt={alt}
-        priority={priority}
+        preload={preload}
         sizes="(max-width: 1024px) 100vw, 620px"
         className="relative h-auto w-full"
       />

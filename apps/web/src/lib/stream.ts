@@ -6,7 +6,7 @@ import { dentists, users } from '@/db/schema';
 
 import type { AppUser } from './auth';
 import { selfPatient } from './auth';
-import { badRequest } from './http';
+import { badRequest, unavailable } from './http';
 
 /**
  * Stream owns call and message content only (PLAN.md § Third-party
@@ -31,7 +31,7 @@ let cached: StreamChat | null = null;
 
 export function streamServer(): StreamChat {
   if (!STREAM_API_KEY || !STREAM_API_SECRET) {
-    throw badRequest('Stream is not configured');
+    throw unavailable('Stream is not configured', 'stream_unconfigured');
   }
   cached ??= StreamChat.getInstance(STREAM_API_KEY, STREAM_API_SECRET);
   return cached;
