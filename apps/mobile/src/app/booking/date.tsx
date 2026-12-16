@@ -6,7 +6,7 @@ import { SymbolView } from 'expo-symbols';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 
-import { B, booking, fromISODay, Header, SectionRow, SHADOW, toISODay } from '@/components/booking';
+import { B, booking, fromISODay, Header, SectionRow, SHADOW, toISODay } from '@/components/booking/booking-layout';
 import { AQUA_BODY, Button, GLASS_BODY, PrimaryButton, SHADOW_GLASS, UI } from '@/components/ui';
 import { useApi, useMe, type FamilyMember, type Service } from '@/lib/api';
 

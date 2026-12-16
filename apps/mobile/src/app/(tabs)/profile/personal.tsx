@@ -1,5 +1,3 @@
-import { BottomSheet, DatePicker, Host } from '@expo/ui/swift-ui';
-import { datePickerStyle } from '@expo/ui/swift-ui/modifiers';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
@@ -10,6 +8,7 @@ import {
   ActionSheetIOS,
   Alert,
   KeyboardAvoidingView,
+  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -17,6 +16,7 @@ import {
   View,
 } from 'react-native';
 
+import { DobPickerSheet } from '@/components/profile/dob-picker-sheet';
 import { AQUA_BODY, PrimaryButton, useAvatar } from '@/components/ui';
 import { useApiClient, useMe } from '@/lib/api';
 
@@ -124,11 +124,16 @@ export default function PersonalDetails() {
   const [dobOpen, setDobOpen] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const pickGender = () =>
-    ActionSheetIOS.showActionSheetWithOptions(
-      { options: [...GENDERS, 'Cancel'], cancelButtonIndex: GENDERS.length, title: 'Gender' },
-      (i) => i < GENDERS.length && setGender(GENDERS[i]),
-    );
+  const pickGender = () => {
+    if (Platform.OS === 'ios') {
+      ActionSheetIOS.showActionSheetWithOptions(
+        { options: [...GENDERS, 'Cancel'], cancelButtonIndex: GENDERS.length, title: 'Gender' },
+        (i) => i < GENDERS.length && setGender(GENDERS[i]),
+      );
+      return;
+    }
+    setGender(GENDERS[(GENDERS.indexOf(gender) + 1) % GENDERS.length]);
+  };
 
   const save = async () => {
     if (!self || saving) return;
@@ -229,18 +234,12 @@ export default function PersonalDetails() {
             />
           </View>
 
-          {/* native wheel — no calendar of our own to keep in sync */}
-          <Host style={{ position: 'absolute' }}>
-            <BottomSheet isPresented={dobOpen} onIsPresentedChange={setDobOpen} fitToContents>
-              <DatePicker
-                selection={dob ?? new Date(1990, 0, 1)}
-                range={{ end: new Date() }}
-                displayedComponents={['date']}
-                modifiers={[datePickerStyle('wheel')]}
-                onDateChange={setDob}
-              />
-            </BottomSheet>
-          </Host>
+          <DobPickerSheet
+            open={dobOpen}
+            onOpenChange={setDobOpen}
+            value={dob}
+            onChange={setDob}
+          />
         </ScrollView>
       </KeyboardAvoidingView>
     </View>

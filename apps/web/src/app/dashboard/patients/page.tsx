@@ -36,9 +36,9 @@ export default async function PatientsPage() {
   const households = new Set(rows.map((r) => r.accountEmail)).size;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <header>
-        <h1 className="text-[32px] font-bold tracking-tight text-navy">Patients</h1>
+        <h1 className="text-[26px] font-bold tracking-tight text-navy">Patients</h1>
         <p className="mt-1 text-[14px] text-muted">
           Everyone registered with the clinic, including dependents.
         </p>
@@ -72,17 +72,17 @@ export default async function PatientsPage() {
             <table className="w-full min-w-[760px] border-collapse text-[14px]">
               <thead>
                 <tr className="text-left text-[13px] text-muted">
-                  <th className="px-6 py-4 font-medium">Name</th>
-                  <th className="px-6 py-4 font-medium">Date of birth</th>
-                  <th className="px-6 py-4 font-medium">Phone</th>
-                  <th className="px-6 py-4 font-medium">Visits</th>
-                  <th className="px-6 py-4 font-medium">Last visit</th>
+                  <th className="px-5 py-3 font-medium">Name</th>
+                  <th className="px-5 py-3 font-medium">Date of birth</th>
+                  <th className="px-5 py-3 font-medium">Phone</th>
+                  <th className="px-5 py-3 font-medium">Visits</th>
+                  <th className="px-5 py-3 font-medium">Last visit</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr key={r.id} className="border-t border-hairline">
-                    <td className="px-6 py-4">
+                  <tr key={r.id} className="border-t border-hairline transition-colors hover:bg-powder/50">
+                    <td className="px-5 py-3">
                       <Link
                         href={`/dashboard/patients/${r.id}`}
                         className="font-medium text-navy underline-offset-4 transition-colors hover:text-aqua-ink hover:underline"
@@ -95,10 +95,10 @@ export default async function PatientsPage() {
                         </span>
                       )}
                     </td>
-                    <td className="px-6 py-4 tabular-nums text-muted">{r.dateOfBirth ?? '—'}</td>
-                    <td className="px-6 py-4 text-muted">{r.phone ?? '—'}</td>
-                    <td className="px-6 py-4 tabular-nums text-muted">{r.visits}</td>
-                    <td className="px-6 py-4 text-muted">
+                    <td className="px-5 py-3 tabular-nums text-muted">{r.dateOfBirth ?? '—'}</td>
+                    <td className="px-5 py-3 text-muted">{r.phone ?? '—'}</td>
+                    <td className="px-5 py-3 tabular-nums text-muted">{r.visits}</td>
+                    <td className="px-5 py-3 text-muted">
                       {r.lastVisitAt ? formatClinicDate(r.lastVisitAt) : '—'}
                     </td>
                   </tr>

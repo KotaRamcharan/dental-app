@@ -13,7 +13,7 @@ import {
   StepHeader,
   SHADOW,
   T,
-} from '@/components/onboarding';
+} from '@/components/onboarding/onboarding-layout';
 import { dobError, formatDob, isValidDob } from '@/lib/dob';
 
 const GENDERS = ['Male', 'Female', 'Other'];

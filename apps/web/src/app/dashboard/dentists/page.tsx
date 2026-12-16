@@ -44,9 +44,9 @@ export default async function DentistsPage() {
   ).size;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <header>
-        <h1 className="text-[32px] font-bold tracking-tight text-navy">Dentists</h1>
+        <h1 className="text-[26px] font-bold tracking-tight text-navy">Dentists</h1>
         <p className="mt-1 text-[14px] text-muted">
           Who works when, and what each of them offers.
         </p>
@@ -75,7 +75,7 @@ export default async function DentistsPage() {
           <EmptyState>No dentists yet — run the seed.</EmptyState>
         </Card>
       ) : (
-        <div className="grid gap-6 xl:grid-cols-2">
+        <div className="grid gap-4 xl:grid-cols-2">
           {roster.map((d) => {
             const own = hours.filter((h) => h.dentistId === d.id);
             const svc = offered.filter((o) => o.dentistId === d.id);

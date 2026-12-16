@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import { LegalPage } from '@/components/site-chrome';
+import { LegalPage } from '@/components/site/site-layout';
 
 /**
  * Published Terms of Service — the canonical text, linked from the mobile

@@ -21,8 +21,7 @@ import { requireStaff } from '@/lib/auth';
 import { signedAttachment } from '@/lib/imagekit';
 import { formatClinicDate, formatClinicTime } from '@/lib/time';
 
-import { AddNoteForm } from './add-note-form';
-import { CompleteButton } from './complete-button';
+import { AddNoteForm, CompleteButton } from '@/components/dashboard/patient-visit-controls';
 
 export default async function PatientPage({ params }: PageProps<'/dashboard/patients/[id]'>) {
   const staff = await requireStaff();

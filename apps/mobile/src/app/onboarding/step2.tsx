@@ -1,5 +1,3 @@
-import { Host, Slider } from '@expo/ui/swift-ui';
-import { glassEffect, padding, tint } from '@expo/ui/swift-ui/modifiers';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -7,7 +5,8 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Chip, draft, Label, PrimaryButton, SHADOW, StepHeader, T } from '@/components/onboarding';
+import { AnxietySlider } from '@/components/onboarding/anxiety-slider';
+import { Chip, draft, Label, PrimaryButton, SHADOW, StepHeader, T } from '@/components/onboarding/onboarding-layout';
 
 const ALLERGIES = ['Penicillin', 'Latex', 'Sulfa', 'Ibuprofen', 'None'];
 const MEDICATIONS = ['Blood thinner', 'Insulin', 'None'];
@@ -125,23 +124,7 @@ export default function Step2() {
           <Text className="text-[19px] font-semibold" style={{ color: T.headline }}>
             Anxiety level
           </Text>
-          <Host style={{ height: 54, marginTop: 8, marginHorizontal: -14 }}>
-            <Slider
-              value={anxiety}
-              min={0}
-              max={10}
-              step={1}
-              onValueChange={setAnxiety}
-              modifiers={[
-                tint(T.aquaFlat),
-                padding({ horizontal: 18, vertical: 12 }),
-                glassEffect({
-                  glass: { variant: 'regular', interactive: true },
-                  shape: 'capsule',
-                }),
-              ]}
-            />
-          </Host>
+          <AnxietySlider value={anxiety} onChange={setAnxiety} />
           <View className="mt-[6px] flex-row justify-between">
             <Text className="text-[15px]" style={{ color: T.secondary }}>Relaxed</Text>
             <Text className="text-[15px]" style={{ color: T.secondary }}>Very anxious</Text>

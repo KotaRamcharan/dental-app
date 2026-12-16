@@ -6,7 +6,7 @@ import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
-import { B, booking, formatDate, fromISODay, Header, SectionRow, SHADOW } from '@/components/booking';
+import { B, booking, formatDate, fromISODay, Header, SectionRow, SHADOW } from '@/components/booking/booking-layout';
 import { PrimaryButton, serviceArt, UI, useAvatar } from '@/components/ui';
 import { ApiError, useApiClient, type Appointment } from '@/lib/api';
 import { pickPhotos, UPLOAD_TIMEOUT_MS, type PickedPhoto } from '@/lib/photo';

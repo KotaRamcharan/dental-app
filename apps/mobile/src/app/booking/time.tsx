@@ -5,7 +5,7 @@ import { SymbolView } from 'expo-symbols';
 import { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 
-import { B, booking, formatDate, fromISODay, Header, SHADOW } from '@/components/booking';
+import { B, booking, formatDate, fromISODay, Header, SHADOW } from '@/components/booking/booking-layout';
 import { Button, PrimaryButton, UI } from '@/components/ui';
 import { useApi, type Dentist, type Slot } from '@/lib/api';
 

@@ -3,7 +3,11 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-  test: { include: ['src/**/*.test.ts'] },
+  test: {
+    include: ['src/**/*.test.ts'],
+    // Route tests dynamically import Next/Drizzle/Zod inside the first `it()` block.
+    testTimeout: 15_000,
+  },
   // Mirrors the `@/*` path in tsconfig.json. Needed once a test loads a route
   // handler, since those import by alias rather than by relative path.
   resolve: {

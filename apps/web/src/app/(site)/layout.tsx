@@ -1,4 +1,4 @@
-import { SiteFooter, SiteNav } from '@/components/site-chrome';
+import { SiteFooter, SiteNav } from '@/components/site/site-layout';
 
 /**
  * The public site: landing page plus the two legal pages the mobile app links

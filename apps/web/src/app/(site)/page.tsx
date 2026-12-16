@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Image, { type StaticImageData } from 'next/image';
 import Link from 'next/link';
+import type { CSSProperties } from 'react';
 
-import signin from '@/assets/app-signin.png';
 import threeScreens from '@/assets/app-three-screens.png';
 
 import {
@@ -16,9 +16,12 @@ import {
   UsersIcon,
   VideoIcon,
 } from '@/components/icons';
-import { HeroVideo } from '@/components/hero-video';
-import { StoreBadges } from '@/components/site-chrome';
+import { HeroVideo } from '@/components/site/landing-hero-video';
+import { StoreBadges } from '@/components/site/site-layout';
+import { Reveal } from '@/components/site/site-motion';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from '@/lib/site';
+
+const stagger = (i: number): CSSProperties => ({ '--i': i }) as CSSProperties;
 
 /**
  * Public landing page.
@@ -107,29 +110,41 @@ export default function Landing() {
       <section className="mx-auto max-w-6xl px-5 pt-12 sm:px-8 sm:pt-16">
         <div className="grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
           <div className="max-w-[660px]">
-            <span className="inline-flex items-center gap-2 rounded-full border border-hairline bg-white px-3.5 py-1.5 text-[13px] font-semibold text-aqua-ink">
+            <span
+              className="anim-rise inline-flex items-center gap-2 rounded-full border border-hairline bg-white px-3.5 py-1.5 text-[13px] font-semibold text-aqua-ink shadow-[0_2px_10px_rgba(7,90,146,0.06)]"
+              style={stagger(0)}
+            >
               <ToothIcon width={15} height={15} />
               Patient app for DentaCare Clinic
             </span>
 
-            <h1 className="mt-6 text-[33px] leading-[1.08] font-bold tracking-[-0.03em] text-navy sm:text-[52px] sm:leading-[1.05] sm:tracking-[-0.035em]">
+            <h1
+              className="anim-rise mt-6 text-[33px] leading-[1.08] font-bold tracking-[-0.03em] text-navy sm:text-[52px] sm:leading-[1.05] sm:tracking-[-0.035em]"
+              style={stagger(1)}
+            >
               Care for your smile,
               <br />
               without{' '}
               <span className="whitespace-nowrap text-aqua-ink">the phone call.</span>
             </h1>
 
-            <p className="mt-6 text-[17.5px] leading-relaxed text-muted">
+            <p
+              className="anim-rise mt-6 text-[17.5px] leading-relaxed text-muted"
+              style={stagger(2)}
+            >
               Real appointment times, your medical history, secure messaging with the clinic and
               video consultations — in one app. Booking, intake and follow-up, without the
               clipboard.
             </p>
 
-            <div className="mt-9 flex flex-wrap items-center gap-3">
+            <div
+              className="anim-rise mt-9 flex flex-nowrap items-center gap-2.5 sm:gap-3"
+              style={stagger(3)}
+            >
               <StoreBadges />
             </div>
 
-            <p className="mt-5 text-[13.5px] text-muted">
+            <p className="anim-rise mt-5 text-[13.5px] text-muted" style={stagger(4)}>
               Free to use. Treatment is billed by the practice, never in the app.
             </p>
           </div>
@@ -140,56 +155,68 @@ export default function Landing() {
       </section>
 
       {/* ---------- features ---------- */}
-      <section id="features" className="mx-auto max-w-6xl px-5 pt-24 sm:px-8 sm:pt-32">
-        <SectionHeading
-          eyebrow="What it does"
-          title="The three things the clinic runs on phone calls for"
-          body="Booking, intake and follow-up — plus the consultations that never needed to be in person."
-        />
+      <section id="features" className="mx-auto max-w-6xl scroll-mt-10 px-5 pt-24 sm:px-8 sm:pt-32">
+        <Reveal>
+          <SectionHeading
+            eyebrow="What it does"
+            title="The three things the clinic runs on phone calls for"
+            body="Booking, intake and follow-up — plus the consultations that never needed to be in person."
+          />
+        </Reveal>
 
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map((f) => (
-            <article
-              key={f.title}
-              className="card p-7 transition-transform hover:-translate-y-0.5"
-            >
-              <span className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-powder text-aqua-ink">
-                {f.icon}
-              </span>
-              <h3 className="mt-5 text-[17px] font-semibold text-navy">{f.title}</h3>
-              <p className="mt-2.5 text-[14.5px] leading-relaxed text-muted">{f.body}</p>
-            </article>
+          {FEATURES.map((f, i) => (
+            <Reveal key={f.title} delay={i} className="h-full">
+              <article className="card group h-full p-7 transition-all duration-300 ease-out hover:-translate-y-1 hover:border-aqua/40 hover:shadow-[0_14px_32px_rgba(7,90,146,0.12)]">
+                <span className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-powder text-aqua-ink transition-transform duration-300 ease-out group-hover:scale-105 group-hover:bg-aqua/15">
+                  {f.icon}
+                </span>
+                <h3 className="mt-5 text-[17px] font-semibold text-navy transition-colors duration-200 group-hover:text-deep">
+                  {f.title}
+                </h3>
+                <p className="mt-2.5 text-[14.5px] leading-relaxed text-muted">{f.body}</p>
+              </article>
+            </Reveal>
           ))}
         </div>
       </section>
 
       {/* ---------- how it works ---------- */}
-      <section id="how-it-works" className="mx-auto max-w-6xl px-5 pt-24 sm:px-8 sm:pt-32">
+      <section
+        id="how-it-works"
+        className="mx-auto max-w-6xl scroll-mt-10 px-5 pt-24 sm:px-8 sm:pt-32"
+      >
         <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_1fr]">
-          <Showcase
-            src={threeScreens}
-            alt="Sign-in, home and appointments screens from the DentaCare app"
-            className="lg:scale-[1.06]"
-          />
+          <Reveal variant="scale">
+            <Showcase
+              src={threeScreens}
+              alt="Sign-in, home and appointments screens from the DentaCare app"
+              className="transition-transform duration-500 ease-out hover:-translate-y-1 lg:scale-[1.06]"
+            />
+          </Reveal>
 
           <div>
-            <SectionHeading
-              eyebrow="Getting started"
-              title="From signed out to booked in under two minutes"
-              body="No forms to print, no hold music, no waiting on a callback to know whether Tuesday works."
-            />
+            <Reveal>
+              <SectionHeading
+                eyebrow="Getting started"
+                title="From signed out to booked in under two minutes"
+                body="No forms to print, no hold music, no waiting on a callback to know whether Tuesday works."
+              />
+            </Reveal>
 
             <ol className="mt-10 space-y-7">
-              {STEPS.map((s) => (
-                <li key={s.n} className="flex gap-4">
-                  <span className="btn-aqua flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[14px] font-bold">
+              {STEPS.map((s, i) => (
+                <Reveal key={s.n} as="li" delay={i + 1} className="group flex gap-4">
+                  <span className="btn-aqua flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[14px] font-bold transition-transform duration-200 ease-out group-hover:scale-110">
                     {s.n}
                   </span>
                   <div>
-                    <h3 className="text-[16.5px] font-semibold text-navy">{s.title}</h3>
+                    <h3 className="text-[16.5px] font-semibold text-navy transition-colors duration-200 group-hover:text-aqua-ink">
+                      {s.title}
+                    </h3>
                     <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted">{s.body}</p>
                   </div>
-                </li>
+                </Reveal>
               ))}
             </ol>
           </div>
@@ -198,124 +225,107 @@ export default function Landing() {
 
       {/* ---------- AI assistant, with its limits stated up front ---------- */}
       <section className="mx-auto max-w-6xl px-5 pt-24 sm:px-8 sm:pt-32">
-        <div className="card card-floating overflow-hidden">
-          <div className="grid gap-10 p-8 sm:p-12 lg:grid-cols-[1fr_0.85fr]">
-            <div>
-              <span className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-powder text-aqua-ink">
-                <SparkleIcon />
-              </span>
-              <h2 className="mt-5 text-[28px] leading-tight font-bold tracking-tight text-navy">
-                An assistant for the questions
-                <br className="hidden sm:block" /> that are not worth an appointment
-              </h2>
-              <p className="mt-4 max-w-md text-[15.5px] leading-relaxed text-muted">
-                Ask why cold water hurts, how to brush properly, or whether something can wait. You
-                get a plain answer and an offer to book if it should be looked at.
-              </p>
+        <Reveal>
+          <div className="card card-floating overflow-hidden transition-shadow duration-300 hover:shadow-[0_18px_40px_rgba(7,90,146,0.14)]">
+            <div className="grid gap-10 p-8 sm:p-12 lg:grid-cols-[1fr_0.85fr]">
+              <div>
+                <span className="anim-float flex h-11 w-11 items-center justify-center rounded-[14px] bg-powder text-aqua-ink">
+                  <SparkleIcon />
+                </span>
+                <h2 className="mt-5 text-[28px] leading-tight font-bold tracking-tight text-navy">
+                  An assistant for the questions
+                  <br className="hidden sm:block" /> that are not worth an appointment
+                </h2>
+                <p className="mt-4 max-w-md text-[15.5px] leading-relaxed text-muted">
+                  Ask why cold water hurts, how to brush properly, or whether something can wait. You
+                  get a plain answer and an offer to book if it should be looked at.
+                </p>
 
-              <div className="mt-7 rounded-[var(--radius-tile)] border border-hairline bg-powder/50 p-5">
-                <h3 className="text-[13px] font-semibold tracking-wide text-muted uppercase">
-                  What it will not do
-                </h3>
-                <ul className="mt-3 space-y-2 text-[14.5px] text-navy">
-                  {[
-                    'Diagnose you or name a condition as what you have',
-                    'Recommend a medication, a dose or a brand',
-                    'Read an X-ray, a scan or a photo',
-                    'See your records — it has no access to them',
-                  ].map((l) => (
-                    <li key={l} className="flex gap-2.5">
-                      <span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-coral" />
-                      {l}
-                    </li>
-                  ))}
-                </ul>
+                <div className="mt-7 rounded-[var(--radius-tile)] border border-hairline bg-powder/50 p-5">
+                  <h3 className="text-[13px] font-semibold tracking-wide text-muted uppercase">
+                    What it will not do
+                  </h3>
+                  <ul className="mt-3 space-y-2 text-[14.5px] text-navy">
+                    {[
+                      'Diagnose you or name a condition as what you have',
+                      'Recommend a medication, a dose or a brand',
+                      'Read an X-ray, a scan or a photo',
+                      'See your records — it has no access to them',
+                    ].map((l) => (
+                      <li key={l} className="flex gap-2.5">
+                        <span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-coral" />
+                        {l}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <p className="mt-5 text-[13.5px] leading-relaxed text-muted">
+                  It is general dental education, not a diagnosis and not a substitute for
+                  professional advice. Ask about swelling, bleeding that will not stop, or trouble
+                  breathing and it stops answering and tells you to get emergency care.
+                </p>
               </div>
 
-              <p className="mt-5 text-[13.5px] leading-relaxed text-muted">
-                It is general dental education, not a diagnosis and not a substitute for
-                professional advice. Ask about swelling, bleeding that will not stop, or trouble
-                breathing and it stops answering and tells you to get emergency care.
-              </p>
+              <AssistantPreview />
             </div>
-
-            <AssistantPreview />
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* ---------- privacy strip ---------- */}
       <section className="mx-auto max-w-6xl px-5 pt-24 sm:px-8 sm:pt-32">
-        <div className="card grid gap-8 p-8 sm:p-11 lg:grid-cols-[0.9fr_1.1fr]">
-          <div>
-            <LogoMark size={44} />
-            <h2 className="mt-5 text-[26px] leading-tight font-bold tracking-tight text-navy">
-              Your health information stays with your clinic
-            </h2>
-          </div>
-          <div className="grid gap-5 sm:grid-cols-2">
-            <PrivacyPoint title="Photos stay private">
-              Images you upload are stored in a private folder and shown through links that expire.
-            </PrivacyPoint>
-            <PrivacyPoint title="The assistant never sees your record">
-              No name, date of birth, medical history or appointment is sent to the AI provider.
-            </PrivacyPoint>
-            <PrivacyPoint title="Staff access is logged">
-              Opening a patient record or medical history writes an audit entry — who, and when.
-            </PrivacyPoint>
-            <PrivacyPoint title="Never sold, never used for ads">
-              Your information is used to run the app and support your care. Nothing else.
-            </PrivacyPoint>
-          </div>
-          <p className="text-[13.5px] text-muted lg:col-span-2">
-            Read the{' '}
-            <Link
-              href="/privacy"
-              className="font-semibold text-aqua-ink underline underline-offset-2"
-            >
-              Privacy Policy
-            </Link>{' '}
-            and the{' '}
-            <Link
-              href="/terms"
-              className="font-semibold text-aqua-ink underline underline-offset-2"
-            >
-              Terms of Service
-            </Link>
-            .
-          </p>
-        </div>
-      </section>
-
-      {/* ---------- closing CTA ---------- */}
-      <section className="mx-auto max-w-6xl px-5 pt-24 sm:px-8 sm:pt-32">
-        <div className="card card-floating relative overflow-hidden">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(680px_320px_at_75%_15%,#8af5ff40,transparent_70%)]"
-          />
-          <div className="relative grid items-center gap-6 p-10 sm:p-14 lg:grid-cols-[1.15fr_0.85fr]">
+        <Reveal>
+          <div className="card grid gap-8 p-8 sm:p-11 lg:grid-cols-[0.9fr_1.1fr]">
             <div>
-              <h2 className="text-[27px] leading-[1.12] font-bold tracking-[-0.025em] text-navy sm:text-[42px]">
-                Your next appointment
-                <br className="hidden sm:block" /> is three taps away
+              <LogoMark size={44} />
+              <h2 className="mt-5 text-[26px] leading-tight font-bold tracking-tight text-navy">
+                Your health information stays with your clinic
               </h2>
-              <p className="mt-5 max-w-md text-[16px] leading-relaxed text-muted">
-                Download the app, sign in with Apple or Google, and pick a time that actually
-                exists.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <StoreBadges />
-              </div>
             </div>
-
-            <Showcase
-              src={signin}
-              alt="The DentaCare sign-in screen"
-              className="mx-auto w-full max-w-[280px] lg:max-w-[300px]"
-            />
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Reveal delay={0} className="h-full">
+                <PrivacyPoint title="Photos stay private">
+                  Images you upload are stored in a private folder and shown through links that
+                  expire.
+                </PrivacyPoint>
+              </Reveal>
+              <Reveal delay={1} className="h-full">
+                <PrivacyPoint title="The assistant never sees your record">
+                  No name, date of birth, medical history or appointment is sent to the AI provider.
+                </PrivacyPoint>
+              </Reveal>
+              <Reveal delay={2} className="h-full">
+                <PrivacyPoint title="Staff access is logged">
+                  Opening a patient record or medical history writes an audit entry — who, and
+                  when.
+                </PrivacyPoint>
+              </Reveal>
+              <Reveal delay={3} className="h-full">
+                <PrivacyPoint title="Never sold, never used for ads">
+                  Your information is used to run the app and support your care. Nothing else.
+                </PrivacyPoint>
+              </Reveal>
+            </div>
+            <p className="text-[13.5px] text-muted lg:col-span-2">
+              Read the{' '}
+              <Link
+                href="/privacy"
+                className="font-semibold text-aqua-ink underline underline-offset-2 transition-colors hover:text-deep"
+              >
+                Privacy Policy
+              </Link>{' '}
+              and the{' '}
+              <Link
+                href="/terms"
+                className="font-semibold text-aqua-ink underline underline-offset-2 transition-colors hover:text-deep"
+              >
+                Terms of Service
+              </Link>
+              .
+            </p>
           </div>
-        </div>
+        </Reveal>
       </section>
     </main>
   );
@@ -375,7 +385,7 @@ function SectionHeading({
 
 function PrivacyPoint({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-[var(--radius-tile)] border border-hairline bg-powder/40 p-5">
+    <div className="h-full rounded-[var(--radius-tile)] border border-hairline bg-powder/40 p-5 transition-colors duration-200 hover:border-aqua/40 hover:bg-powder/75">
       <h3 className="text-[14.5px] font-semibold text-navy">{title}</h3>
       <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">{children}</p>
     </div>
@@ -386,15 +396,23 @@ function PrivacyPoint({ title, children }: { title: string; children: React.Reac
 function AssistantPreview() {
   return (
     <div className="flex flex-col justify-center gap-3">
-      <Bubble mine>Why does my tooth hurt when I drink something cold?</Bubble>
-      <Bubble>
-        Cold sensitivity usually comes down to exposed dentine — from worn enamel, a receding gum
-        line, or a small area of decay. On its own it is common and not an emergency.
-      </Bubble>
-      <Bubble>Would you like to book an appointment so someone can take a look?</Bubble>
-      <p className="mt-2 px-1 text-[12.5px] leading-relaxed text-muted">
-        Example only. For educational purposes, not medical advice.
-      </p>
+      <Reveal variant="right" delay={1}>
+        <Bubble mine>Why does my tooth hurt when I drink something cold?</Bubble>
+      </Reveal>
+      <Reveal variant="left" delay={3}>
+        <Bubble>
+          Cold sensitivity usually comes down to exposed dentine — from worn enamel, a receding gum
+          line, or a small area of decay. On its own it is common and not an emergency.
+        </Bubble>
+      </Reveal>
+      <Reveal variant="left" delay={5}>
+        <Bubble>Would you like to book an appointment so someone can take a look?</Bubble>
+      </Reveal>
+      <Reveal delay={6}>
+        <p className="mt-2 px-1 text-[12.5px] leading-relaxed text-muted">
+          Example only. For educational purposes, not medical advice.
+        </p>
+      </Reveal>
     </div>
   );
 }

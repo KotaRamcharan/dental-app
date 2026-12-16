@@ -4,7 +4,7 @@ import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import type { ReactNode } from 'react';
 import { Pressable, Text, TextInput, View, type KeyboardTypeOptions } from 'react-native';
 
-export { Button, Chip, PrimaryButton, UI } from './ui';
+export { Button, Chip, PrimaryButton, UI } from '@/components/ui';
 
 /** Tokens read off design-system.png + sampled from the onboarding mockups. */
 export const T = {

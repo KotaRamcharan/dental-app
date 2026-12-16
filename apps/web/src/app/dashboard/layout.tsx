@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { LogoMark, LogoutIcon } from '@/components/icons';
-import { SidebarNav } from '@/components/sidebar-nav';
+import { SidebarNav } from '@/components/dashboard/dashboard-sidebar';
 import { requireStaff } from '@/lib/auth';
 import { ApiError } from '@/lib/http';
 
@@ -32,15 +32,16 @@ export default async function DashboardLayout({ children }: LayoutProps<'/dashbo
   }
 
   return (
-    <div className="min-h-screen lg:pl-[248px]">
+    <div className="min-h-screen lg:pl-[232px]">
       {/* Fixed rail, flush to the left edge of the viewport. */}
-      <aside className="fixed inset-y-0 left-0 z-20 hidden w-[248px] flex-col border-r border-hairline bg-white px-5 py-6 lg:flex">
-        <Link href="/dashboard" className="flex flex-col items-center gap-2 py-2">
-          <LogoMark size={44} />
-          <span className="text-[22px] font-bold tracking-tight text-navy">
+      <aside className="fixed inset-y-0 left-0 z-20 hidden w-[232px] flex-col border-r border-hairline bg-white px-4 py-5 lg:flex">
+        <Link href="/dashboard" className="flex items-center gap-2.5 px-2 py-1">
+          <LogoMark size={34} />
+          <span className="text-[19px] font-bold tracking-tight text-navy">
             Denta<span className="text-aqua">Care</span>
           </span>
         </Link>
+        <p className="mt-1 px-2 text-[11.5px] font-medium tracking-wide text-muted uppercase">Staff</p>
 
         <SidebarNav />
 
@@ -75,7 +76,7 @@ export default async function DashboardLayout({ children }: LayoutProps<'/dashbo
         </nav>
       </header>
 
-      <main className="mx-auto max-w-[1240px] px-6 py-8">{children}</main>
+      <main className="mx-auto max-w-[1180px] px-4 py-5 sm:px-6 lg:px-8 lg:py-6">{children}</main>
     </div>
   );
 }

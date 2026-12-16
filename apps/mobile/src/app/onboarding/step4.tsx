@@ -15,7 +15,7 @@ import {
   SHADOW,
   StepHeader,
   T,
-} from '@/components/onboarding';
+} from '@/components/onboarding/onboarding-layout';
 import { useApiClient, useMe, type Patient } from '@/lib/api';
 
 const TIMES = ['Morning', 'Afternoon', 'Evening'];

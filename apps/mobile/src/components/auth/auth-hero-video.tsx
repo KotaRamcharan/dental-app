@@ -1,6 +1,6 @@
 import { useEventListener } from 'expo';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
 /**
@@ -50,7 +50,7 @@ function PlayingHero({ style }: { style: StyleProp<ViewStyle> }) {
     p.play();
   });
 
-  const opacity = useRef(new Animated.Value(0)).current;
+  const [opacity] = useState(() => new Animated.Value(0));
   useEventListener(player, 'playingChange', ({ isPlaying }) => {
     if (isPlaying) {
       Animated.timing(opacity, { toValue: 1, duration: 600, useNativeDriver: true }).start();

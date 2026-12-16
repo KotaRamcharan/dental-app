@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 
-import { PauseIcon, PlayIcon } from './icons';
+import { PauseIcon, PlayIcon } from '@/components/icons';
 
 /**
  * The landing page's opening video: a muted 12-second loop of the app, rendered
@@ -88,8 +88,12 @@ export function HeroVideo({ className = '' }: { className?: string }) {
   };
 
   return (
-    <figure className={`relative ${className}`}>
-      <div className="card card-floating relative aspect-video overflow-hidden">
+    <figure className={`anim-settle group relative ${className}`} style={{ ['--i' as string]: 2 }}>
+      <div
+        aria-hidden
+        className="anim-float pointer-events-none absolute -inset-4 -z-10 rounded-[28px] bg-gradient-to-tr from-aqua/20 via-cyan-glow/20 to-powder/45 opacity-80 blur-2xl"
+      />
+      <div className="card card-floating relative aspect-video overflow-hidden transition-shadow duration-300 group-hover:shadow-[0_18px_40px_rgba(7,90,146,0.16)]">
         <Image
           src="/video/hero-poster.jpg"
           alt=""
@@ -133,7 +137,7 @@ export function HeroVideo({ className = '' }: { className?: string }) {
               type="button"
               onClick={toggle}
               aria-label={playing ? 'Pause video' : 'Play video'}
-              className="btn-glass absolute right-3 bottom-3 flex h-10 w-10 items-center justify-center rounded-full transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aqua-ink active:scale-[0.96]"
+              className="btn-glass absolute right-3 bottom-3 flex h-10 w-10 items-center justify-center rounded-full transition-all duration-200 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aqua-ink active:scale-[0.95]"
             >
               {playing ? <PauseIcon width={18} height={18} /> : <PlayIcon width={18} height={18} />}
             </button>

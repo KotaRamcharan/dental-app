@@ -1,9 +1,24 @@
 import { ClerkProvider } from '@clerk/nextjs';
 import type { Metadata, Viewport } from 'next';
+import { DM_Sans, Outfit } from 'next/font/google';
 
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, siteUrl } from '@/lib/site';
 
 import './globals.css';
+
+const dmSans = DM_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-body',
+  display: 'swap',
+});
+
+const outfit = Outfit({
+  subsets: ['latin'],
+  weight: ['500', '600', '700', '800'],
+  variable: '--font-heading',
+  display: 'swap',
+});
 
 /**
  * Site-wide defaults. Pages set their own full title (the legal pages already
@@ -40,8 +55,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en">
-      <body className="antialiased">
+    <html lang="en" className={`${dmSans.variable} ${outfit.variable}`}>
+      <body className={`${dmSans.className} antialiased`}>
         <ClerkProvider>{children}</ClerkProvider>
       </body>
     </html>

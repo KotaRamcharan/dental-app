@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AuthHeroVideo } from '@/components/auth-hero-video';
+import { AuthHeroVideo } from '@/components/auth/auth-hero-video';
 
 const C = {
   heroBg: '#C6E2F5',

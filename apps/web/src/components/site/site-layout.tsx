@@ -11,18 +11,20 @@ const LEGAL_LINKS = [
 export function StoreBadges({ size = 'lg' }: { size?: 'lg' | 'sm' }) {
   const big = size === 'lg';
   const shell = big
-    ? 'h-[54px] gap-3 px-6 text-[15px]'
-    : 'h-[38px] gap-2 px-3.5 text-[12px]';
+    ? 'h-[48px] sm:h-[54px] gap-2 sm:gap-3 px-3.5 sm:px-6 text-[13px] sm:text-[15px] whitespace-nowrap'
+    : 'h-[38px] gap-2 px-3.5 text-[12px] whitespace-nowrap';
 
   return (
     <>
       <Link
         href="/#how-it-works"
-        className={`flex items-center rounded-2xl bg-navy text-white transition-transform hover:-translate-y-px active:scale-[0.99] ${shell}`}
+        className={`group flex items-center justify-center rounded-2xl bg-navy text-white transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(23,50,74,0.22)] active:translate-y-0 active:scale-[0.98] ${shell}`}
       >
-        <AppleGlyph size={big ? 22 : 16} />
+        <span className="transition-transform duration-200 group-hover:scale-105">
+          <AppleGlyph size={big ? 20 : 16} />
+        </span>
         <span className="text-left leading-none">
-          <span className={big ? 'block text-[10.5px] opacity-70' : 'hidden'}>
+          <span className={big ? 'block text-[9.5px] sm:text-[10.5px] opacity-70' : 'hidden'}>
             Download on the
           </span>
           <span className="block font-semibold">App Store</span>
@@ -30,11 +32,15 @@ export function StoreBadges({ size = 'lg' }: { size?: 'lg' | 'sm' }) {
       </Link>
       <Link
         href="/#how-it-works"
-        className={`flex items-center rounded-2xl bg-navy text-white transition-transform hover:-translate-y-px active:scale-[0.99] ${shell}`}
+        className={`group flex items-center justify-center rounded-2xl bg-navy text-white transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(23,50,74,0.22)] active:translate-y-0 active:scale-[0.98] ${shell}`}
       >
-        <PlayGlyph size={big ? 20 : 15} />
+        <span className="transition-transform duration-200 group-hover:scale-105">
+          <PlayGlyph size={big ? 18 : 15} />
+        </span>
         <span className="text-left leading-none">
-          <span className={big ? 'block text-[10.5px] opacity-70' : 'hidden'}>GET IT ON</span>
+          <span className={big ? 'block text-[9.5px] sm:text-[10.5px] opacity-70' : 'hidden'}>
+            GET IT ON
+          </span>
           <span className="block font-semibold">Google Play</span>
         </span>
       </Link>
@@ -63,8 +69,10 @@ function PlayGlyph({ size }: { size: number }) {
 
 function Wordmark() {
   return (
-    <Link href="/" className="flex items-center gap-2.5">
-      <LogoMark size={32} />
+    <Link href="/" className="group flex items-center gap-2.5">
+      <span className="transition-transform duration-300 ease-out group-hover:scale-105 group-hover:-rotate-3">
+        <LogoMark size={32} />
+      </span>
       <span className="text-[19px] font-bold tracking-tight text-navy">
         Denta<span className="text-aqua-ink">Care</span>
       </span>
@@ -73,6 +81,9 @@ function Wordmark() {
 }
 
 export function SiteNav() {
+  const navLinkClass =
+    'relative py-1 text-[14.5px] font-medium text-muted transition-colors duration-200 hover:text-navy after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:origin-center after:scale-x-0 after:rounded-full after:bg-aqua after:transition-transform after:duration-200 hover:after:scale-x-100';
+
   return (
     <>
       <div className="bg-navy px-5 py-2.5 text-center text-[13px] font-medium text-white/90">
@@ -88,20 +99,12 @@ export function SiteNav() {
               { href: '/#features', label: 'Features' },
               { href: '/#how-it-works', label: 'How it works' },
             ].map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                className="text-[14.5px] font-medium text-muted transition-colors hover:text-navy"
-              >
+              <Link key={l.href} href={l.href} className={navLinkClass}>
                 {l.label}
               </Link>
             ))}
             {LEGAL_LINKS.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                className="text-[14.5px] font-medium text-muted transition-colors hover:text-navy"
-              >
+              <Link key={l.href} href={l.href} className={navLinkClass}>
                 {l.label.replace(' of Service', '').replace(' Policy', '')}
               </Link>
             ))}
@@ -111,7 +114,7 @@ export function SiteNav() {
             <Show
               when="signed-in"
               fallback={
-                <SignInButton mode="modal">
+                <SignInButton mode="modal" forceRedirectUrl="/dashboard">
                   <button className="hidden text-[14.5px] font-medium text-muted transition-colors hover:text-navy sm:block">
                     Staff sign in
                   </button>

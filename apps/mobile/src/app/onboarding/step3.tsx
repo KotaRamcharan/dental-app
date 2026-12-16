@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { draft, PrimaryButton, SHADOW, StepHeader, T } from '@/components/onboarding';
+import { draft, PrimaryButton, SHADOW, StepHeader, T } from '@/components/onboarding/onboarding-layout';
 import { serviceArt } from '@/components/ui';
 import { useApi, type Service } from '@/lib/api';
 

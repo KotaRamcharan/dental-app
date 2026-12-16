@@ -19,7 +19,7 @@ export const B = {
 };
 
 // surfaces only — every button/chip comes from '@/components/ui' (see AGENTS.md)
-export { SHADOW_GLASS as SHADOW } from './ui';
+export { SHADOW_GLASS as SHADOW } from '@/components/ui';
 
 /** Today in the device's own calendar — the day the picker opens on. */
 export function todayISO(): string {
